@@ -1,0 +1,85 @@
+name: Track rany2 edge-tts releases
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  track-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Read latest upstream release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view --repo rany2/edge-tts --json tagName,publishedAt,url > /tmp/release.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          data = json.load(open('/tmp/release.json', encoding='utf-8'))
+          tag = data['tagName'].removeprefix('v')
+          print(f"version={tag}")
+          print(f"tag={data['tagName']}")
+          print(f"published_at={data['publishedAt']}")
+          print(f"url={data['url']}")
+          PY
+      - name: Verify that the exact upstream Python package is installable
+        env:
+          EDGE_TTS_VERSION: ${{ steps.upstream.outputs.version }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "edge-tts==${EDGE_TTS_VERSION}"
+          python - <<'PY'
+          import importlib.metadata
+          import edge_tts
+          expected = __import__('os').environ['EDGE_TTS_VERSION']
+          actual = importlib.metadata.version('edge-tts')
+          assert actual == expected, f'Expected edge-tts {expected}, got {actual}'
+          assert hasattr(edge_tts, 'Communicate')
+          assert hasattr(edge_tts, 'list_voices')
+          print(f'Validated rany2/edge-tts {actual}')
+          PY
+      - name: Update upstream compatibility marker
+        env:
+          VERSION: ${{ steps.upstream.outputs.version }}
+          RELEASE_URL: ${{ steps.upstream.outputs.url }}
+          RELEASED_AT: ${{ steps.upstream.outputs.published_at }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path('upstream/edge-tts.json')
+          data = {
+            'repository': 'rany2/edge-tts',
+            'latestRelease': os.environ['VERSION'],
+            'releaseUrl': os.environ['RELEASE_URL'],
+            'publishedAt': os.environ['RELEASED_AT'],
+            'runtime': 'python',
+            'purpose': 'Upstream compatibility tracking; not executed by GitHub Pages'
+          }
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Create update pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: 'chore: track rany2 edge-tts release'
+          title: 'chore: update tracked rany2/edge-tts release'
+          body: |
+            The workflow detected and verified a newer release of the original Python package `rany2/edge-tts`.
+
+            This PR updates the upstream compatibility marker and confirms that the matching PyPI package installs and exposes the expected API in CI.
+
+            **Important:** GitHub Pages is static hosting. The Python package is tracked and checked in GitHub Actions, but it is not executed in the browser app. The Pages runtime uses the browser-compatible TypeScript adapter `@andresaya/edge-tts`, which is updated separately through Dependabot.
+          branch: automation/track-rany2-edge-tts
+          delete-branch: true
