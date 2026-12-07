@@ -1,0 +1,12 @@
+BOOKFORGE — ОДНА ЗАГРУЗКА В GITHUB
+
+1) Распакуйте внешний архив BookForge-GitHub-Ready.zip.
+2) Внутри будут папка .github, файл BookForge-source.zip и два текстовых файла.
+3) В корне GitHub-репозитория нажмите Add file → Upload files.
+4) Перетащите ВСЕ четыре элемента из распакованной папки одним действием и сделайте Commit changes в main. Не загружайте внешний ZIP как один файл.
+5) Settings → Pages → Build and deployment → Source = GitHub Actions.
+6) Settings → Actions → General → Workflow permissions: Read and write permissions; включите Allow GitHub Actions to create and approve pull requests.
+7) Откройте Actions. Workflow сам распакует BookForge-source.zip, соберёт и опубликует сайт.
+
+На компьютере не нужны Rust, Node.js, Python, MSVC или локальный сервер.
+Редактор FB2 работает в Chrome. Для прямой озвучки Edge TTS откройте сайт в Microsoft Edge; Chrome требует отдельный серверный relay.
