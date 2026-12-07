@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="description" content="BookForge — локальный редактор FB2 и подготовка аудиокниг в браузере." />
+    <title>BookForge — редактор FB2 и озвучка книг</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <!--
+      No-build GitHub Pages edition.
+      App code is pre-transpiled to browser ES modules. Third-party packages are
+      loaded as versioned ESM from esm.sh; the browser Edge TTS adapter is loaded
+      from the package's official browser bundle on unpkg.
+    -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.1.0",
+        "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
+        "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?external=react",
+        "@tiptap/core": "https://esm.sh/@tiptap/core@3.15.3",
+        "@tiptap/react": "https://esm.sh/@tiptap/react@3.15.3?external=react,react-dom,@tiptap/core",
+        "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.15.3?external=@tiptap/core",
+        "@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.15.3?external=@tiptap/core",
+        "@tiptap/extension-blockquote": "https://esm.sh/@tiptap/extension-blockquote@3.15.3?external=@tiptap/core",
+        "@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.15.3?external=@tiptap/core",
+        "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react",
+        "@andresaya/edge-tts": "https://unpkg.com/@andresaya/edge-tts@latest/dist/browser/edge-tts.esm.min.js"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot-error" hidden style="max-width:760px;margin:40px auto;padding:20px;border:1px solid #d88;border-radius:12px;background:#fff7f7;color:#441;white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif"></div>
+    <script>
+      window.__BOOKFORGE_READY__ = false;
+      window.addEventListener('error', function (event) {
+        if (window.__BOOKFORGE_READY__) return;
+        var panel = document.getElementById('boot-error');
+        if (!panel) return;
+        panel.hidden = false;
+        panel.textContent = 'Не удалось загрузить BookForge. Проверьте подключение к CDN (esm.sh / unpkg) и обновите страницу.\n\n' + (event.message || 'Ошибка загрузки JavaScript-модуля');
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        if (window.__BOOKFORGE_READY__) return;
+        var panel = document.getElementById('boot-error');
+        if (!panel) return;
+        panel.hidden = false;
+        panel.textContent = 'Ошибка запуска BookForge: ' + String(event.reason || 'неизвестная ошибка');
+      });
+    </script>
+    <script type="module" src="./assets/main.js"></script>
+  </body>
+</html>

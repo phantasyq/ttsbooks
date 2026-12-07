@@ -1,0 +1,12 @@
+ORIGINAL UPSTREAM
+https://github.com/rany2/edge-tts
+Releases: https://github.com/rany2/edge-tts/releases
+
+The original rany2/edge-tts package is Python. GitHub Pages only hosts static
+files and cannot run Python or pip-install this package.
+
+The browser app loads a separate JavaScript adapter, @andresaya/edge-tts,
+from the npm CDN using the @latest tag. That adapter is not the same package
+and is not automatically synchronized with the original Python project.
+For automatic testing/adaptation of the Python package, a server or a separate
+GitHub Actions workflow is required.
