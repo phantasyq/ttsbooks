@@ -10,47 +10,72 @@
     <!--
       No-build GitHub Pages edition.
       App code is pre-transpiled to browser ES modules. Third-party packages are
-      loaded as versioned ESM from esm.sh; the browser Edge TTS adapter is loaded
-      from the package's official browser bundle on unpkg.
+      loaded as versioned ESM from esm.sh; the browser Edge TTS adapter is loaded lazily
+      from its pinned official browser ESM bundle on jsDelivr.
     -->
     <script type="importmap">
     {
       "imports": {
-        "react": "https://esm.sh/react@19.1.0",
-        "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
-        "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?external=react",
-        "@tiptap/core": "https://esm.sh/@tiptap/core@3.15.3",
-        "@tiptap/react": "https://esm.sh/@tiptap/react@3.15.3?external=react,react-dom,@tiptap/core",
-        "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.15.3?external=@tiptap/core",
-        "@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.15.3?external=@tiptap/core",
-        "@tiptap/extension-blockquote": "https://esm.sh/@tiptap/extension-blockquote@3.15.3?external=@tiptap/core",
-        "@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.15.3?external=@tiptap/core",
-        "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react",
-        "@andresaya/edge-tts": "https://unpkg.com/@andresaya/edge-tts@latest/dist/browser/edge-tts.esm.min.js"
+            "react": "https://esm.sh/react@19.1.0",
+            "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
+            "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?external=react",
+            "@tiptap/core": "https://esm.sh/@tiptap/core@3.15.3",
+            "@tiptap/react": "https://esm.sh/@tiptap/react@3.15.3?external=react,react-dom,@tiptap/core",
+            "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.15.3?external=@tiptap/core",
+            "@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.15.3?external=@tiptap/core",
+            "@tiptap/extension-blockquote": "https://esm.sh/@tiptap/extension-blockquote@3.15.3?external=@tiptap/core",
+            "@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.15.3?external=@tiptap/core",
+            "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react",
+            "@andresaya/edge-tts": "https://cdn.jsdelivr.net/npm/@andresaya/edge-tts@1.9.1/dist/browser/edge-tts.esm.min.js",
+            "react-dom": "https://esm.sh/react-dom@19.1.0?external=react",
+            "react-dom/": "https://esm.sh/react-dom@19.1.0&external=react/"
       }
-    }
+}
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <div id="boot-error" hidden style="max-width:760px;margin:40px auto;padding:20px;border:1px solid #d88;border-radius:12px;background:#fff7f7;color:#441;white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif"></div>
+    <div id="boot-loading" role="status" style="max-width:760px;margin:40px auto;padding:18px 22px;color:#42445a;font:14px/1.5 system-ui,sans-serif">Загрузка BookForge… Если экран не изменится, ниже появится диагностика.</div>
+    <div id="boot-error" role="alert" hidden style="max-width:760px;margin:24px auto;padding:20px;border:1px solid #d88;border-radius:12px;background:#fff7f7;color:#441;white-space:pre-wrap;font:14px/1.55 system-ui,sans-serif">
+      <strong>Не удалось запустить BookForge.</strong>
+      <div id="boot-error-detail" style="margin-top:8px"></div>
+      <div style="margin-top:12px">Проверьте доступность esm.sh и jsDelivr, затем обновите страницу сочетанием Ctrl+F5.</div>
+    </div>
     <script>
       window.__BOOKFORGE_READY__ = false;
-      window.addEventListener('error', function (event) {
-        if (window.__BOOKFORGE_READY__) return;
+      (function () {
         var panel = document.getElementById('boot-error');
-        if (!panel) return;
-        panel.hidden = false;
-        panel.textContent = 'Не удалось загрузить BookForge. Проверьте подключение к CDN (esm.sh / unpkg) и обновите страницу.\n\n' + (event.message || 'Ошибка загрузки JavaScript-модуля');
-      });
-      window.addEventListener('unhandledrejection', function (event) {
-        if (window.__BOOKFORGE_READY__) return;
-        var panel = document.getElementById('boot-error');
-        if (!panel) return;
-        panel.hidden = false;
-        panel.textContent = 'Ошибка запуска BookForge: ' + String(event.reason || 'неизвестная ошибка');
-      });
+        var detail = document.getElementById('boot-error-detail');
+        var loading = document.getElementById('boot-loading');
+        function showBootError(message) {
+          if (window.__BOOKFORGE_READY__) return;
+          if (loading) loading.hidden = true;
+          if (panel) panel.hidden = false;
+          if (detail) detail.textContent = String(message || 'Неизвестная ошибка загрузки модулей.');
+        }
+        window.__BOOKFORGE_SHOW_BOOT_ERROR__ = showBootError;
+        window.addEventListener('error', function (event) {
+          if (window.__BOOKFORGE_READY__) return;
+          showBootError(event.message || event.filename || 'Ошибка загрузки JavaScript.');
+        }, true);
+        window.addEventListener('unhandledrejection', function (event) {
+          if (window.__BOOKFORGE_READY__) return;
+          var reason = event.reason;
+          showBootError(reason && (reason.stack || reason.message) || String(reason || 'Ошибка асинхронного запуска.'));
+        });
+        var appScript = document.createElement('script');
+        appScript.type = 'module';
+        appScript.src = './assets/main.js';
+        appScript.onerror = function () {
+          showBootError('Не загрузился ./assets/main.js или один из его импортов. Чаще всего причина — недоступный CDN или ошибка import map.');
+        };
+        document.body.appendChild(appScript);
+        window.setTimeout(function () {
+          if (!window.__BOOKFORGE_READY__ && panel && panel.hidden) {
+            showBootError('Приложение не завершило запуск за 15 секунд. Проверьте CDN и Console браузера (F12 → Console).');
+          }
+        }, 15000);
+      })();
     </script>
-    <script type="module" src="./assets/main.js"></script>
   </body>
 </html>

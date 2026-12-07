@@ -1,12 +1,10 @@
-ORIGINAL UPSTREAM
-https://github.com/rany2/edge-tts
-Releases: https://github.com/rany2/edge-tts/releases
+BookForge browser TTS adapter
 
-The original rany2/edge-tts package is Python. GitHub Pages only hosts static
-files and cannot run Python or pip-install this package.
+Package: @andresaya/edge-tts
+Pinned version: 1.9.1
+Browser ESM URL: https://cdn.jsdelivr.net/npm/@andresaya/edge-tts@1.9.1/dist/browser/edge-tts.esm.min.js
 
-The browser app loads a separate JavaScript adapter, @andresaya/edge-tts,
-from the npm CDN using the @latest tag. That adapter is not the same package
-and is not automatically synchronized with the original Python project.
-For automatic testing/adaptation of the Python package, a server or a separate
-GitHub Actions workflow is required.
+The browser TTS adapter is loaded only when the user requests voice loading or synthesis. The FB2 editor itself does not depend on this CDN. Direct browser synthesis is supported only in Microsoft Edge by the upstream library; Chrome and other browsers require a relay.
+
+Original upstream Python project: https://github.com/rany2/edge-tts
+The Python package cannot execute on GitHub Pages.
