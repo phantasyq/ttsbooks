@@ -1,81 +1,1475 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f7f9" />
-    <meta name="description" content="BookForge — локальный редактор FB2 и подготовка аудиокниг в браузере." />
-    <title>BookForge — редактор FB2 и озвучка книг</title>
-    <link rel="stylesheet" href="./assets/styles.css" />
-    <!--
-      No-build GitHub Pages edition.
-      App code is pre-transpiled to browser ES modules. Third-party packages are
-      loaded as versioned ESM from esm.sh; the browser Edge TTS adapter is loaded lazily
-      from its pinned official browser ESM bundle on jsDelivr.
-    -->
-    <script type="importmap">
-    {
-      "imports": {
-            "react": "https://esm.sh/react@19.1.0",
-            "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
-            "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?external=react",
-            "@tiptap/core": "https://esm.sh/@tiptap/core@3.15.3",
-            "@tiptap/react": "https://esm.sh/@tiptap/react@3.15.3?external=react,react-dom,@tiptap/core",
-            "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.15.3?external=@tiptap/core",
-            "@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.15.3?external=@tiptap/core",
-            "@tiptap/extension-blockquote": "https://esm.sh/@tiptap/extension-blockquote@3.15.3?external=@tiptap/core",
-            "@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.15.3?external=@tiptap/core",
-            "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react",
-            "@andresaya/edge-tts": "https://cdn.jsdelivr.net/npm/@andresaya/edge-tts@1.9.1/dist/browser/edge-tts.esm.min.js",
-            "react-dom": "https://esm.sh/react-dom@19.1.0?external=react",
-            "react-dom/": "https://esm.sh/react-dom@19.1.0&external=react/"
-      }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111a2b">
+<meta name="description" content="BookForge — автономный браузерный редактор FB2.">
+<title>BookForge — редактор FB2</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#758096;--line:#e6eaf1;--accent:#5d6be8;--accent-dark:#4554ce;--soft:#eef0ff;--green:#21865b;--red:#bd4a4a;--shadow:0 12px 34px rgba(20,34,65,.06);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.boot{min-height:100vh;display:grid;place-items:center;background:linear-gradient(140deg,#f8f9ff,#eef1fa)}.boot-card{width:min(360px,calc(100% - 32px));padding:40px 32px;background:#fff;border:1px solid var(--line);border-radius:22px;text-align:center;box-shadow:var(--shadow)}.boot-card h1{margin:14px 0 4px}.boot-card p{color:var(--muted)}.boot-progress{height:5px;border-radius:20px;background:#edf0f7;overflow:hidden;margin-top:24px}.boot-progress span{display:block;width:40%;height:100%;background:var(--accent);border-radius:20px;animation:load 1.4s ease-in-out infinite alternate}@keyframes load{to{width:90%}}.boot-error{max-width:760px;margin:36px auto;padding:24px;background:#fff7f7;border:1px solid #e8a4a4;border-radius:14px;color:#672b2b;white-space:pre-wrap}#app{min-height:100vh}.topbar{height:76px;background:#111a2b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,54px);gap:20px}.brand{display:flex;align-items:center;gap:12px}.brand strong{display:block;font-size:17px;letter-spacing:.01em}.brand span{display:block;margin-top:3px;color:#9da8be;font-size:9px;letter-spacing:.17em}.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#7280ff,#4656cf);display:grid;place-items:center;color:#fff;font-size:25px;font-weight:800;box-shadow:0 7px 18px #3d4cbb44}.brand-mark.small{width:38px;height:38px;border-radius:12px;font-size:21px}.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.save-status{font-size:12px;color:#aab5c9;margin-right:8px}.save-status.saved{color:#8ed6b3}.save-status.error{color:#ffaaaa}.button{border:1px solid transparent;border-radius:9px;padding:10px 15px;font-weight:650;font-size:12px;transition:.16s ease;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}.button:hover{transform:translateY(-1px)}.button.primary{background:var(--accent);color:white;box-shadow:0 5px 12px #5666dd30}.button.primary:hover{background:var(--accent-dark)}.button.subtle{background:#f4f6fb;border-color:#e4e8f0;color:#33415b}.topbar .button.subtle{background:#26334a;border-color:#34435e;color:#e5eafa}.button.dark{background:#202d44;color:#fff;border-color:#43506a}.button.small{padding:7px 10px}.app-layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 76px)}.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px 18px;display:flex;flex-direction:column;min-height:calc(100vh - 76px)}.side-head{display:flex;align-items:center;justify-content:space-between;padding:0 8px 10px}.side-kicker,.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#929db2}.icon-button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#626f87;font-size:19px;line-height:1}.body-switch{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#f2f4f9;border-radius:9px;margin:0 4px 12px}.body-switch button{border:0;background:transparent;border-radius:7px;padding:8px;color:#778198;font-size:12px;font-weight:650}.body-switch button.selected{background:#fff;color:#34405b;box-shadow:0 2px 6px #24304a12}.outline{display:flex;flex-direction:column;gap:3px;max-height:42vh;overflow:auto}.outline-item{display:flex;gap:9px;align-items:center;text-align:left;width:100%;padding:9px 9px 9px calc(10px + var(--depth)*14px);border:0;border-radius:8px;background:transparent;color:#4f5c73;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.outline-item:hover{background:#f5f6fb}.outline-item.active{background:var(--soft);color:#4453ce;font-weight:700}.outline-item span:last-child{overflow:hidden;text-overflow:ellipsis}.outline-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#c1c8d6}.outline-item.active .outline-dot{background:var(--accent)}.outline-empty,.empty-library{padding:12px 10px;color:#99a2b3;font-size:11px;line-height:1.55}.side-divider{height:1px;background:var(--line);margin:18px 4px}.library-list{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto}.library-item{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:9px;border:0;border-radius:8px;background:transparent;color:#536078;font-size:12px}.library-item:hover,.library-item.active{background:#f3f5fa}.library-icon{color:#8794ac}.library-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;color:#a2aabc;font-size:10px;line-height:1.5}.main-area{min-width:0}.tabbar{height:58px;background:#fff;border-bottom:1px solid var(--line);padding:0 clamp(18px,3vw,42px);display:flex;align-items:stretch;gap:26px;overflow-x:auto}.tabbar button{background:transparent;border:0;border-bottom:2px solid transparent;padding:0 2px;color:#7e899e;font-size:12px;font-weight:650;white-space:nowrap}.tabbar button.active{border-bottom-color:var(--accent);color:#3f4dc5}.main-content{padding:30px clamp(18px,3.8vw,52px) 60px;max-width:1320px;margin:0 auto}.workspace-panel{max-width:1040px;margin:0 auto}.document-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:4px 0 23px}.document-heading h1{font-size:25px;line-height:1.22;margin:9px 0 5px;letter-spacing:-.03em}.document-heading p{margin:0;color:#8892a5;font-size:12px}.chapter-actions{display:flex;gap:7px}.editor-card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.editor-card{overflow:hidden}.editor-toolbar{height:52px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;background:#fcfcfe}.editor-toolbar button{min-width:31px;height:30px;border:1px solid transparent;border-radius:7px;background:transparent;color:#59667f;font-weight:700}.editor-toolbar button:hover{background:#eef1fa;border-color:#e3e7f2}.toolbar-divider{width:1px;height:20px;background:var(--line);margin:0 5px}.chapter-title-edit{max-width:790px;margin:34px auto 8px;padding:0 28px;color:#17233a;font-size:26px;font-weight:760;line-height:1.3;outline:none}.chapter-title-edit p{margin:0}.editor-content{max-width:790px;min-height:420px;margin:10px auto 35px;padding:14px 28px 30px;outline:none;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.8;color:#27334a}.editor-content p{margin:0 0 1.1em}.editor-content h1,.editor-content h2,.editor-content h3{font-family:inherit;line-height:1.35}.editor-content blockquote{border-left:3px solid #aeb8ec;margin:18px 0;padding:4px 18px;color:#68738c}.editor-content img{max-width:100%;height:auto;border-radius:8px;display:block;margin:14px auto}.editor-content a{color:#4b5bd1}.editor-content [data-fb2-opaque]{padding:10px 12px;border:1px dashed #c9cfe0;background:#f7f8fb;border-radius:8px;color:#747f94;font:12px/1.5 system-ui,sans-serif}.editor-footer{border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;color:#9ba4b5;font-size:10px}.page-panel{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,42px) 40px}.page-title{margin-bottom:26px}.page-title h1{font-size:26px;margin:9px 0 7px;letter-spacing:-.03em}.page-title p{color:#8993a6;margin:0;font-size:13px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}.field{display:flex;flex-direction:column;gap:7px;color:#536078;font-size:12px;font-weight:650;min-width:0}.field span small{font-weight:400;color:#9ba4b4;margin-left:5px}.field input,.field textarea,.field select,.inline-field select{width:100%;border:1px solid #dfe4ed;border-radius:8px;padding:11px 12px;background:#fff;color:#26344d;outline:none;font-size:13px;font-weight:450}.field input:focus,.field textarea:focus,.field select:focus{border-color:#8792ee;box-shadow:0 0 0 3px #707fe51a}.field textarea{resize:vertical;line-height:1.55}.span-2{grid-column:span 2}.image-actions{display:flex;align-items:center;gap:13px;margin-bottom:20px}.muted{color:#929caf;font-size:12px}.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}.image-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.image-preview{height:140px;background:#f5f6fa;display:grid;place-items:center;color:#929caf}.image-preview img{max-width:100%;max-height:100%;object-fit:contain}.image-details{padding:12px;display:flex;flex-direction:column;gap:7px}.image-details strong{font-size:12px;overflow-wrap:anywhere}.image-details small{color:#939daf;font-size:10px}.cover-choice{font-size:11px;color:#657189;display:flex;gap:7px;align-items:center}.text-button{border:0;background:none;color:#5967d7;padding:5px 0;text-align:left;font-size:11px;font-weight:700}.empty-state{border:1px dashed #dfe4ed;border-radius:10px;padding:25px;text-align:center;color:#929caf;font-size:12px}.search-form{display:grid;grid-template-columns:1fr 1fr auto;gap:13px;align-items:end}.search-buttons{display:flex;gap:7px}.search-results{margin-top:24px}.result-count{font-size:11px;color:#8993a6;margin-bottom:9px}.search-result{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:#fafbfe;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:8px;color:#5a667c;font-size:12px}.search-result:hover{border-color:#b9c1ef}.result-location{color:#414fb8;font-weight:750}.tts-notice{padding:13px 15px;border-radius:9px;background:#f2f4ff;color:#5361a9;font-size:12px;line-height:1.55;margin-bottom:20px}.tts-controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;align-items:end}.inline-field{display:flex;gap:7px}.inline-field select{min-width:0;flex:1}.tts-summary{display:flex;justify-content:space-between;gap:12px;padding:15px 0;color:#59657b;font-size:12px}.tts-summary span{color:#949daf}.tts-result{margin-top:18px}.tts-status{padding:12px;background:#f4f6fc;border-radius:8px;color:#63708b}.tts-complete{border:1px solid #dceee4;background:#f8fcf9;padding:16px;border-radius:10px;display:flex;flex-direction:column;gap:12px;color:#277650}.tts-complete audio{width:100%}.download-row{display:flex;gap:9px}.error-inline{color:#a63f3f;background:#fff4f4;border:1px solid #f1d2d2;padding:12px;border-radius:8px;white-space:pre-wrap}.welcome{max-width:780px;margin:8vh auto 0;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(28px,5vw,58px);box-shadow:var(--shadow)}.welcome-orb{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 23px;background:linear-gradient(140deg,#7885ff,#4757d1);border-radius:20px;color:#fff;font-size:34px;font-weight:850}.welcome h1{font-size:30px;letter-spacing:-.04em;margin:12px 0}.welcome p{max-width:570px;margin:0 auto;color:#8490a4;line-height:1.7;font-size:13px}.welcome-actions{display:flex;justify-content:center;gap:9px;margin-top:25px}.feature-row{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:35px;color:#929caf;font-size:10px}.feature-row span:before{content:'✓';color:var(--green);font-weight:800;margin-right:6px}.toast-host{position:fixed;right:20px;bottom:20px;z-index:20;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 40px))}.toast{padding:12px 15px;background:#202d44;color:#fff;border-radius:10px;box-shadow:0 9px 28px #15203935;font-size:12px;line-height:1.5}.toast.error{background:#8c3434}.toast.success{background:#236747}[hidden]{display:none!important}
+@media(max-width:900px){.app-layout{grid-template-columns:220px minmax(0,1fr)}.topbar{height:auto;min-height:72px;padding:14px 18px;align-items:flex-start}.top-actions{gap:6px}.save-status{display:none}.tts-controls{grid-template-columns:1fr 1fr}.search-form{grid-template-columns:1fr 1fr}.search-buttons{grid-column:span 2}.search-buttons .button{flex:1}}
+@media(max-width:650px){.topbar{flex-direction:column;gap:12px}.top-actions{justify-content:flex-start}.app-layout{display:block}.sidebar{min-height:auto;border-right:0;border-bottom:1px solid var(--line);padding:13px}.outline{max-height:130px}.sidebar-foot{display:none}.tabbar{padding:0 15px;gap:18px}.main-content{padding:18px 12px 35px}.document-heading{align-items:flex-start;flex-direction:column}.chapter-title-edit{font-size:22px;padding:0 18px;margin-top:25px}.editor-content{padding:12px 18px 26px;font-size:16px}.editor-footer{font-size:9px}.form-grid,.tts-controls,.search-form{grid-template-columns:1fr}.span-2,.search-buttons{grid-column:auto}.welcome{margin:18px auto;padding:30px 20px}.welcome h1{font-size:24px}.feature-row{gap:10px}}
+
+</style>
+</head>
+<body>
+<div id="boot" class="boot"><div class="boot-card"><div class="brand-mark">B</div><h1>BookForge</h1><p>Запуск редактора…</p><div class="boot-progress"><span></span></div></div></div>
+<div id="boot-error" class="boot-error" hidden><h2>Не удалось запустить BookForge</h2><p id="boot-error-detail"></p><p class="muted">Обновите страницу сочетанием Ctrl+F5. Если ошибка повторится, скопируйте текст диагностики.</p></div>
+<div id="app" hidden></div>
+<script type="module">
+window.addEventListener('error', function (e) {
+  const box = document.getElementById('boot-error');
+  if (!box || !document.getElementById('app').hidden) return;
+  document.getElementById('boot-error-detail').textContent = (e.message || 'Ошибка JavaScript') + (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
+  box.hidden = false; document.getElementById('boot').hidden = true;
+});
+
+/* ===== bundled: fb2.js ===== */
+const FB2_NS = 'http://www.gribuser.ru/xml/fictionbook/2.0';
+const XLINK_NS = 'http://www.w3.org/1999/xlink';
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+function localName(node) {
+    return node.nodeType === Node.ELEMENT_NODE ? node.localName : '';
 }
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <div id="boot-loading" role="status" style="max-width:760px;margin:40px auto;padding:18px 22px;color:#42445a;font:14px/1.5 system-ui,sans-serif">Загрузка BookForge… Если экран не изменится, ниже появится диагностика.</div>
-    <div id="boot-error" role="alert" hidden style="max-width:760px;margin:24px auto;padding:20px;border:1px solid #d88;border-radius:12px;background:#fff7f7;color:#441;white-space:pre-wrap;font:14px/1.55 system-ui,sans-serif">
-      <strong>Не удалось запустить BookForge.</strong>
-      <div id="boot-error-detail" style="margin-top:8px"></div>
-      <div style="margin-top:12px">Проверьте доступность esm.sh и jsDelivr, затем обновите страницу сочетанием Ctrl+F5.</div>
-    </div>
-    <script>
-      window.__BOOKFORGE_READY__ = false;
-      (function () {
-        var panel = document.getElementById('boot-error');
-        var detail = document.getElementById('boot-error-detail');
-        var loading = document.getElementById('boot-loading');
-        function showBootError(message) {
-          if (window.__BOOKFORGE_READY__) return;
-          if (loading) loading.hidden = true;
-          if (panel) panel.hidden = false;
-          if (detail) detail.textContent = String(message || 'Неизвестная ошибка загрузки модулей.');
+function elements(parent, name) {
+    return Array.from(parent.children).filter((node) => !name || node.localName === name);
+}
+function first(parent, name) {
+    return parent ? elements(parent, name)[0] || null : null;
+}
+function directText(node) {
+    return (node?.textContent || '').trim();
+}
+function xmlParserError(doc) {
+    return doc.getElementsByTagName('parsererror').length > 0;
+}
+function extractDoctype(xml) {
+    const start = xml.search(/<!DOCTYPE\b/i);
+    if (start < 0)
+        return '';
+    let quote = '';
+    let subsetDepth = 0;
+    for (let index = start; index < xml.length; index += 1) {
+        const char = xml[index];
+        if (quote) {
+            if (char === quote)
+                quote = '';
+            continue;
         }
-        window.__BOOKFORGE_SHOW_BOOT_ERROR__ = showBootError;
-        window.addEventListener('error', function (event) {
-          if (window.__BOOKFORGE_READY__) return;
-          showBootError(event.message || event.filename || 'Ошибка загрузки JavaScript.');
-        }, true);
-        window.addEventListener('unhandledrejection', function (event) {
-          if (window.__BOOKFORGE_READY__) return;
-          var reason = event.reason;
-          showBootError(reason && (reason.stack || reason.message) || String(reason || 'Ошибка асинхронного запуска.'));
+        if (char === '"' || char === "'") {
+            quote = char;
+            continue;
+        }
+        if (char === '[')
+            subsetDepth += 1;
+        else if (char === ']')
+            subsetDepth = Math.max(0, subsetDepth - 1);
+        else if (char === '>' && subsetDepth === 0)
+            return xml.slice(start, index + 1);
+    }
+    return '';
+}
+function escapeXmlText(value) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+function decodeHtmlEntity(name) {
+    const parsed = new DOMParser().parseFromString(`<!doctype html><textarea>&${name};</textarea>`, 'text/html');
+    const value = parsed.querySelector('textarea')?.value;
+    return value && value !== `&${name};` ? value : null;
+}
+function browserSafeXml(xml) {
+    const doctype = extractDoctype(xml);
+    if (!doctype)
+        return xml;
+    const subsetStart = doctype.indexOf('[');
+    const subsetEnd = doctype.lastIndexOf(']');
+    const subset = subsetStart >= 0 && subsetEnd > subsetStart ? doctype.slice(subsetStart + 1, subsetEnd) : '';
+    const declared = new Map();
+    const entityPattern = /<!ENTITY\s+([A-Za-z_:][A-Za-z0-9_.:-]*)\s+(?:"([^"]*)"|'([^']*)')\s*>/g;
+    for (const match of subset.matchAll(entityPattern))
+        declared.set(match[1], match[2] ?? match[3] ?? '');
+    const predefined = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+    const resolve = (value, depth = 0) => {
+        if (depth > 6)
+            return value;
+        return value.replace(/&([A-Za-z_:][A-Za-z0-9_.:-]*);/g, (whole, name) => {
+            if (predefined[name] !== undefined)
+                return predefined[name];
+            const nested = declared.get(name);
+            if (nested !== undefined)
+                return resolve(nested, depth + 1);
+            return decodeHtmlEntity(name) ?? whole;
         });
-        var appScript = document.createElement('script');
-        appScript.type = 'module';
-        appScript.src = './assets/main.js';
-        appScript.onerror = function () {
-          showBootError('Не загрузился ./assets/main.js или один из его импортов. Чаще всего причина — недоступный CDN или ошибка import map.');
+    };
+    const withoutDoctype = xml.replace(doctype, '');
+    return withoutDoctype.replace(/&([A-Za-z_:][A-Za-z0-9_.:-]*);/g, (whole, name) => {
+        if (predefined[name] !== undefined)
+            return whole;
+        const value = declared.has(name) ? resolve(declared.get(name)) : decodeHtmlEntity(name);
+        return value === null || value === undefined ? whole : escapeXmlText(value);
+    });
+}
+function parseXml(xml) {
+    const doc = new DOMParser().parseFromString(browserSafeXml(xml), 'application/xml');
+    if (xmlParserError(doc))
+        throw new Error('Не удалось разобрать XML FB2. В файле могут быть неподдерживаемые XML-сущности или повреждённая разметка.');
+    if (doc.documentElement.localName !== 'FictionBook') {
+        throw new Error('Файл не является FictionBook 2.0: не найден корневой элемент FictionBook.');
+    }
+    return doc;
+}
+function escapeHtml(value) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+function utf8ToBase64(value) {
+    const bytes = new TextEncoder().encode(value);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000)
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+}
+function base64ToUtf8(value) {
+    const binary = atob(value);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+function attr(node, ns, name) {
+    return node.getAttributeNS(ns, name) || node.getAttribute(name) || '';
+}
+function dataUrlFromBinary(node) {
+    const contentType = node.getAttribute('content-type') || 'application/octet-stream';
+    const base64 = (node.textContent || '').replace(/\s+/g, '');
+    let size = 0;
+    try {
+        size = Math.floor(atob(base64).length);
+    }
+    catch { /* malformed binary retained in raw XML */ }
+    return { url: `data:${contentType};base64,${base64}`, size, contentType };
+}
+function binaryExtension(contentType) {
+    const extensions = {
+        'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/png': '.png', 'image/gif': '.gif',
+        'image/webp': '.webp', 'image/svg+xml': '.svg', 'image/bmp': '.bmp',
+    };
+    return extensions[contentType.toLowerCase()] || '.bin';
+}
+function toOpaque(node) {
+    const xml = new XMLSerializer().serializeToString(node);
+    const tag = node.localName || 'unknown';
+    return `<div data-fb2-opaque="${utf8ToBase64(xml)}" data-fb2-kind="${escapeHtml(tag)}" contenteditable="false">Сохранённый FB2-элемент: ${escapeHtml(tag)}</div>`;
+}
+function renderInline(node, images) {
+    let html = '';
+    for (const child of Array.from(node.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE || child.nodeType === Node.CDATA_SECTION_NODE) {
+            html += escapeHtml(child.nodeValue || '');
+            continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE)
+            continue;
+        const el = child;
+        const tag = el.localName;
+        const inner = renderInline(el, images);
+        if (tag === 'strong' || tag === 'sub' || tag === 'sup' || tag === 'code')
+            html += `<${tag}>${inner}</${tag}>`;
+        else if (tag === 'emphasis')
+            html += `<em>${inner}</em>`;
+        else if (tag === 'strikethrough')
+            html += `<s>${inner}</s>`;
+        else if (tag === 'style')
+            html += `<span data-fb2-style="${escapeHtml(el.getAttribute('name') || '')}">${inner}</span>`;
+        else if (tag === 'a') {
+            const href = attr(el, XLINK_NS, 'href');
+            const type = el.getAttribute('type') || '';
+            html += `<a href="${escapeHtml(href)}" data-fb2-type="${escapeHtml(type)}">${inner}</a>`;
+        }
+        else if (tag === 'image') {
+            const href = attr(el, XLINK_NS, 'href');
+            const id = href.replace(/^#/, '');
+            html += `<img src="${escapeHtml(images.get(id) || '')}" data-fb2-href="${escapeHtml(href)}" alt="" />`;
+        }
+        else {
+            html += inner;
+        }
+    }
+    return html;
+}
+function renderBlock(node, images) {
+    const tag = node.localName;
+    const inner = renderInline(node, images);
+    if (tag === 'p')
+        return `<p>${inner}</p>`;
+    if (tag === 'subtitle')
+        return `<h3>${inner}</h3>`;
+    if (tag === 'empty-line')
+        return '<p><br /></p>';
+    if (tag === 'image') {
+        const href = attr(node, XLINK_NS, 'href');
+        const id = href.replace(/^#/, '');
+        return `<p><img src="${escapeHtml(images.get(id) || '')}" data-fb2-href="${escapeHtml(href)}" alt="" /></p>`;
+    }
+    return toOpaque(node);
+}
+function childrenHtml(parent, images, options = {}) {
+    if (!parent)
+        return '';
+    return elements(parent).filter((child) => !(options.excludeSections && child.localName === 'section') && !(options.excludeTitle && child.localName === 'title'))
+        .map((child) => renderBlock(child, images)).join('');
+}
+function parseSection(node, images, sourcePath) {
+    const titleNode = first(node, 'title');
+    const children = elements(node, 'section');
+    const titleHtml = childrenHtml(titleNode, images);
+    return {
+        id: node.getAttribute('id') || `local-${sourcePath.replaceAll('.', '-') || 'root'}`,
+        sourcePath,
+        title: directText(titleNode),
+        titleHtml,
+        contentHtml: childrenHtml(node, images, { excludeSections: true, excludeTitle: true }),
+        children: children.map((child, index) => parseSection(child, images, sourcePath ? `${sourcePath}.${index}` : String(index))),
+    };
+}
+function parseBody(node, images) {
+    const name = node.getAttribute('name') || 'main';
+    const sections = elements(node, 'section');
+    if (sections.length) {
+        return { name, title: name === 'main' ? 'Основной текст' : name === 'notes' ? 'Сноски' : name, sections: sections.map((child, index) => parseSection(child, images, String(index))) };
+    }
+    const title = first(node, 'title');
+    return {
+        name,
+        title: name === 'main' ? 'Основной текст' : name === 'notes' ? 'Сноски' : name,
+        sections: [{
+                id: `${name}-root`, sourcePath: 'root', title: directText(title), titleHtml: childrenHtml(title, images),
+                contentHtml: childrenHtml(node, images, { excludeSections: true, excludeTitle: true }), children: [],
+            }],
+    };
+}
+function splitAuthor(value) {
+    const parts = value.trim().split(/\s+/).filter(Boolean);
+    return { first: parts[0] || '', middle: parts.length > 2 ? parts.slice(1, -1).join(' ') : '', last: parts.length > 1 ? parts.at(-1) || '' : '' };
+}
+async function parseFb2File(file) {
+    if (!/\.fb2$/i.test(file.name) && !/xml|text/i.test(file.type))
+        throw new Error('Поддерживается формат FB2 (XML).');
+    return parseFb2Xml(await file.text(), file.name, crypto.randomUUID());
+}
+function parseFb2Xml(rawXml, fileName, id) {
+    const doc = parseXml(rawXml);
+    const root = doc.documentElement;
+    const description = first(root, 'description');
+    const titleInfo = first(description, 'title-info');
+    const publishInfo = first(description, 'publish-info');
+    const authors = elements(titleInfo || doc.createElement('title-info'), 'author').map((author) => {
+        const parts = ['first-name', 'middle-name', 'last-name'].map((name) => directText(first(author, name))).filter(Boolean);
+        return parts.join(' ');
+    });
+    const genres = elements(titleInfo || doc.createElement('title-info'), 'genre').map((node) => directText(node)).filter(Boolean);
+    const sequence = first(titleInfo, 'sequence');
+    const coverImageNode = first(first(titleInfo, 'coverpage'), 'image');
+    const coverHref = coverImageNode ? attr(coverImageNode, XLINK_NS, 'href') : '';
+    const coverImageId = coverHref.replace(/^#/, '') || null;
+    const images = [];
+    const imageUrls = new Map();
+    for (const binary of elements(root, 'binary')) {
+        const id = binary.getAttribute('id') || `binary-${images.length}`;
+        const parsed = dataUrlFromBinary(binary);
+        const fileName = `${id}${binaryExtension(parsed.contentType)}`;
+        images.push({ id, contentType: parsed.contentType, fileName, size: parsed.size, url: parsed.url });
+        imageUrls.set(id, parsed.url);
+    }
+    const bodies = elements(root, 'body').map((body) => parseBody(body, imageUrls));
+    if (!bodies.some((body) => body.name === 'main'))
+        bodies.unshift({ name: 'main', title: 'Основной текст', sections: [] });
+    const annotation = first(titleInfo, 'annotation');
+    const metadata = {
+        title: directText(first(titleInfo, 'book-title')),
+        authors: authors.length ? authors : [''],
+        genres,
+        lang: directText(first(titleInfo, 'lang')) || 'ru',
+        annotationHtml: childrenHtml(annotation, imageUrls),
+        series: sequence?.getAttribute('name') || '',
+        seriesNumber: sequence?.getAttribute('number') || '',
+        publisher: directText(first(publishInfo, 'publisher')),
+        year: directText(first(publishInfo, 'year')),
+        isbn: directText(first(publishInfo, 'isbn')),
+        coverImageId,
+    };
+    return {
+        id, fileName, rawXml,
+        book: { metadata, bodies, images },
+    };
+}
+function createElement(doc, ns, tag) {
+    return doc.createElementNS(ns || FB2_NS, tag);
+}
+function getChild(parent, tag) {
+    return parent ? first(parent, tag) : null;
+}
+function setText(parent, tag, value, ns) {
+    let node = getChild(parent, tag);
+    if (!value) {
+        if (node)
+            parent.removeChild(node);
+        return;
+    }
+    if (!node) {
+        node = createElement(parent.ownerDocument, ns, tag);
+        appendOrdered(parent, node);
+    }
+    node.textContent = value;
+}
+const CHILD_ORDER = {
+    description: ['title-info', 'src-title-info', 'document-info', 'publish-info', 'custom-info'],
+    'title-info': ['genre', 'author', 'book-title', 'annotation', 'keywords', 'date', 'coverpage', 'lang', 'src-lang', 'translator', 'sequence'],
+    author: ['first-name', 'middle-name', 'last-name', 'nickname', 'home-page', 'email'],
+    'publish-info': ['book-name', 'publisher', 'city', 'year', 'isbn', 'sequence'],
+};
+function appendOrdered(parent, child) {
+    const order = CHILD_ORDER[parent.localName] || [];
+    const rank = order.indexOf(child.localName);
+    if (rank < 0) {
+        parent.appendChild(child);
+        return;
+    }
+    const before = elements(parent).find((candidate) => {
+        const candidateRank = order.indexOf(candidate.localName);
+        return candidateRank >= 0 && candidateRank > rank;
+    });
+    parent.insertBefore(child, before ?? null);
+}
+function importOpaque(doc, encoded, kind) {
+    const xml = base64ToUtf8(encoded);
+    const raw = new DOMParser().parseFromString(xml, 'application/xml');
+    if (xmlParserError(raw) || ['FictionBook', 'binary'].includes(raw.documentElement.localName)) {
+        throw new Error(`Не удалось восстановить сохранённый FB2-элемент «${kind}».`);
+    }
+    return doc.importNode(raw.documentElement, true);
+}
+function appendInline(parent, node, ns) {
+    const doc = parent.ownerDocument;
+    if (node.nodeType === Node.TEXT_NODE) {
+        parent.appendChild(doc.createTextNode(node.nodeValue || ''));
+        return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE)
+        return;
+    const el = node;
+    const tag = el.localName.toLowerCase();
+    if (tag === 'img') {
+        const image = createElement(doc, ns, 'image');
+        let href = el.getAttribute('data-fb2-href') || el.getAttribute('src') || '';
+        const match = href.match(/(?:#|\/assets\/)([^/?#]+)/);
+        if (match)
+            href = `#${match[1]}`;
+        if (href)
+            image.setAttributeNS(XLINK_NS, 'xlink:href', href);
+        parent.appendChild(image);
+        return;
+    }
+    const tagMap = { b: 'strong', strong: 'strong', i: 'emphasis', em: 'emphasis', s: 'strikethrough', del: 'strikethrough', strike: 'strikethrough', span: el.hasAttribute('data-fb2-style') ? 'style' : '', sub: 'sub', sup: 'sup', code: 'code', a: 'a' };
+    const targetTag = tagMap[tag];
+    if (!targetTag) {
+        for (const child of Array.from(el.childNodes))
+            appendInline(parent, child, ns);
+        return;
+    }
+    const target = createElement(doc, ns, targetTag);
+    if (targetTag === 'style')
+        target.setAttribute('name', el.getAttribute('data-fb2-style') || '');
+    if (targetTag === 'a') {
+        target.setAttributeNS(XLINK_NS, 'xlink:href', el.getAttribute('href') || '');
+        const type = el.getAttribute('data-fb2-type');
+        if (type)
+            target.setAttribute('type', type);
+    }
+    parent.appendChild(target);
+    for (const child of Array.from(el.childNodes))
+        appendInline(target, child, ns);
+}
+function htmlToFb2(parent, html, ns) {
+    if (!html)
+        return;
+    const doc = parent.ownerDocument;
+    const parsed = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+    const body = parsed.body;
+    for (const node of Array.from(body.childNodes)) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.nodeValue || '';
+            if (text.trim()) {
+                const p = createElement(doc, ns, 'p');
+                p.textContent = text;
+                parent.appendChild(p);
+            }
+            continue;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE)
+            continue;
+        const el = node;
+        const tag = el.localName.toLowerCase();
+        const opaque = tag === 'div' ? el.getAttribute('data-fb2-opaque') : null;
+        if (opaque) {
+            parent.appendChild(importOpaque(doc, opaque, el.getAttribute('data-fb2-kind') || 'unknown'));
+            continue;
+        }
+        if (tag === 'blockquote') {
+            const cite = createElement(doc, ns, 'cite');
+            const children = Array.from(el.children);
+            if (!children.length && (el.textContent || '').trim()) {
+                const p = createElement(doc, ns, 'p');
+                p.textContent = el.textContent || '';
+                cite.appendChild(p);
+            }
+            for (const child of children) {
+                const p = createElement(doc, ns, 'p');
+                for (const part of Array.from(child.childNodes))
+                    appendInline(p, part, ns);
+                cite.appendChild(p);
+            }
+            parent.appendChild(cite);
+            continue;
+        }
+        if (tag === 'ul' || tag === 'ol') {
+            for (const li of Array.from(el.children)) {
+                const p = createElement(doc, ns, 'p');
+                if (tag === 'ul')
+                    p.appendChild(doc.createTextNode('• '));
+                for (const part of Array.from(li.childNodes))
+                    appendInline(p, part, ns);
+                parent.appendChild(p);
+            }
+            continue;
+        }
+        if (tag === 'img') {
+            const image = createElement(doc, ns, 'image');
+            let href = el.getAttribute('data-fb2-href') || el.getAttribute('src') || '';
+            const match = href.match(/(?:#|\/assets\/)([^/?#]+)/);
+            if (match)
+                href = `#${match[1]}`;
+            if (href)
+                image.setAttributeNS(XLINK_NS, 'xlink:href', href);
+            parent.appendChild(image);
+            continue;
+        }
+        if (['p', 'h1', 'h2', 'h3', 'div'].includes(tag)) {
+            const outputTag = ['h1', 'h2', 'h3'].includes(tag) ? 'subtitle' : 'p';
+            const p = createElement(doc, ns, outputTag);
+            for (const part of Array.from(el.childNodes))
+                appendInline(p, part, ns);
+            if (tag === 'p' && !(p.textContent || '').trim() && !p.children.length)
+                parent.appendChild(createElement(doc, ns, 'empty-line'));
+            else
+                parent.appendChild(p);
+            continue;
+        }
+        if ((el.textContent || '').trim()) {
+            const p = createElement(doc, ns, 'p');
+            p.textContent = el.textContent || '';
+            parent.appendChild(p);
+        }
+    }
+}
+function syncMetadata(root, metadata, ns) {
+    let description = first(root, 'description');
+    if (!description) {
+        description = createElement(root.ownerDocument, ns, 'description');
+        root.insertBefore(description, root.firstChild);
+    }
+    let titleInfo = first(description, 'title-info');
+    if (!titleInfo) {
+        titleInfo = createElement(root.ownerDocument, ns, 'title-info');
+        appendOrdered(description, titleInfo);
+    }
+    setText(titleInfo, 'book-title', metadata.title, ns);
+    const oldAuthors = elements(titleInfo, 'author');
+    const authors = metadata.authors.map((name) => name.trim()).filter(Boolean);
+    authors.forEach((name, index) => {
+        const author = oldAuthors[index] || createElement(root.ownerDocument, ns, 'author');
+        if (!oldAuthors[index])
+            appendOrdered(titleInfo, author);
+        const parts = splitAuthor(name);
+        setText(author, 'first-name', parts.first, ns);
+        setText(author, 'middle-name', parts.middle, ns);
+        setText(author, 'last-name', parts.last, ns);
+    });
+    oldAuthors.slice(authors.length).forEach((author) => titleInfo.removeChild(author));
+    elements(titleInfo, 'genre').forEach((genre) => titleInfo.removeChild(genre));
+    metadata.genres.map((item) => item.trim()).filter(Boolean).forEach((value) => { const genre = createElement(root.ownerDocument, ns, 'genre'); genre.textContent = value; appendOrdered(titleInfo, genre); });
+    setText(titleInfo, 'lang', metadata.lang || 'ru', ns);
+    const annotationHtml = metadata.annotationHtml || '';
+    let annotation = first(titleInfo, 'annotation');
+    if (annotationHtml) {
+        if (!annotation) {
+            annotation = createElement(root.ownerDocument, ns, 'annotation');
+            appendOrdered(titleInfo, annotation);
+        }
+        while (annotation.firstChild)
+            annotation.removeChild(annotation.firstChild);
+        htmlToFb2(annotation, annotationHtml, ns);
+    }
+    else if (annotation)
+        titleInfo.removeChild(annotation);
+    let coverpage = first(titleInfo, 'coverpage');
+    if (metadata.coverImageId) {
+        if (!coverpage) {
+            coverpage = createElement(root.ownerDocument, ns, 'coverpage');
+            appendOrdered(titleInfo, coverpage);
+        }
+        elements(coverpage, 'image').forEach((image) => coverpage.removeChild(image));
+        const image = createElement(root.ownerDocument, ns, 'image');
+        image.setAttributeNS(XLINK_NS, 'xlink:href', `#${metadata.coverImageId.replace(/^#/, '')}`);
+        coverpage.appendChild(image);
+    }
+    else if (coverpage)
+        titleInfo.removeChild(coverpage);
+    let sequence = first(titleInfo, 'sequence');
+    if (metadata.series.trim()) {
+        if (!sequence) {
+            sequence = createElement(root.ownerDocument, ns, 'sequence');
+            appendOrdered(titleInfo, sequence);
+        }
+        sequence.setAttribute('name', metadata.series.trim());
+        if (metadata.seriesNumber.trim())
+            sequence.setAttribute('number', metadata.seriesNumber.trim());
+        else
+            sequence.removeAttribute('number');
+    }
+    else if (sequence)
+        titleInfo.removeChild(sequence);
+    let publish = first(description, 'publish-info');
+    if (metadata.publisher || metadata.year || metadata.isbn) {
+        if (!publish) {
+            publish = createElement(root.ownerDocument, ns, 'publish-info');
+            appendOrdered(description, publish);
+        }
+        setText(publish, 'publisher', metadata.publisher, ns);
+        setText(publish, 'year', metadata.year, ns);
+        setText(publish, 'isbn', metadata.isbn, ns);
+    }
+    else if (publish)
+        description.removeChild(publish);
+}
+function updateSectionNode(node, item, ns) {
+    if (item.id && !item.id.startsWith('local-') && !node.getAttribute('id'))
+        node.setAttribute('id', item.id);
+    let title = first(node, 'title');
+    if (item.titleHtml || item.title) {
+        if (!title) {
+            title = createElement(node.ownerDocument, ns, 'title');
+            node.insertBefore(title, node.firstChild);
+        }
+        while (title.firstChild)
+            title.removeChild(title.firstChild);
+        if (item.titleHtml)
+            htmlToFb2(title, item.titleHtml, ns);
+        else {
+            const p = createElement(node.ownerDocument, ns, 'p');
+            p.textContent = item.title;
+            title.appendChild(p);
+        }
+    }
+    else if (title)
+        node.removeChild(title);
+    const oldSections = elements(node, 'section');
+    elements(node).filter((child) => !['title', 'section'].includes(child.localName)).forEach((child) => node.removeChild(child));
+    if (item.contentHtml) {
+        const holder = createElement(node.ownerDocument, ns, 'holder');
+        htmlToFb2(holder, item.contentHtml, ns);
+        const firstSection = elements(node, 'section')[0] || null;
+        for (const child of Array.from(holder.children))
+            node.insertBefore(child, firstSection);
+    }
+    const parentPath = item.sourcePath || '';
+    const oldByPath = new Map();
+    oldSections.forEach((child, index) => oldByPath.set(parentPath ? `${parentPath}.${index}` : String(index), child));
+    oldSections.forEach((child) => node.removeChild(child));
+    for (const childItem of item.children || []) {
+        const childNode = (childItem.sourcePath && oldByPath.get(childItem.sourcePath)) || createElement(node.ownerDocument, ns, 'section');
+        updateSectionNode(childNode, childItem, ns);
+        node.appendChild(childNode);
+    }
+}
+function syncBody(root, bodyModel, ns) {
+    let body = elements(root, 'body').find((candidate) => (candidate.getAttribute('name') || 'main') === bodyModel.name) || null;
+    if (!body) {
+        body = createElement(root.ownerDocument, ns, 'body');
+        if (bodyModel.name !== 'main')
+            body.setAttribute('name', bodyModel.name);
+        root.appendChild(body);
+    }
+    const sections = bodyModel.sections || [];
+    const oldTop = elements(body, 'section');
+    if (sections[0]?.sourcePath === 'root') {
+        while (body.firstChild)
+            body.removeChild(body.firstChild);
+        const pseudo = sections[0];
+        if (pseudo.children.length || sections.length > 1) {
+            const wrapper = createElement(root.ownerDocument, ns, 'section');
+            updateSectionNode(wrapper, { ...pseudo, sourcePath: null }, ns);
+            body.appendChild(wrapper);
+            for (const extra of sections.slice(1)) {
+                const item = createElement(root.ownerDocument, ns, 'section');
+                updateSectionNode(item, extra, ns);
+                body.appendChild(item);
+            }
+        }
+        else {
+            if (pseudo.titleHtml || pseudo.title) {
+                const title = createElement(root.ownerDocument, ns, 'title');
+                if (pseudo.titleHtml)
+                    htmlToFb2(title, pseudo.titleHtml, ns);
+                else {
+                    const p = createElement(root.ownerDocument, ns, 'p');
+                    p.textContent = pseudo.title;
+                    title.appendChild(p);
+                }
+                body.appendChild(title);
+            }
+            htmlToFb2(body, pseudo.contentHtml, ns);
+        }
+        return;
+    }
+    const oldByPath = new Map(oldTop.map((node, index) => [String(index), node]));
+    const retained = new Set();
+    for (const item of sections) {
+        const existing = item.sourcePath ? oldByPath.get(item.sourcePath) : undefined;
+        const node = existing || createElement(root.ownerDocument, ns, 'section');
+        if (existing)
+            retained.add(existing);
+        updateSectionNode(node, item, ns);
+        if (!existing)
+            body.appendChild(node);
+    }
+    oldTop.filter((node) => !retained.has(node)).forEach((node) => body.removeChild(node));
+}
+function appendNewImages(root, images, ns) {
+    const existing = new Set(elements(root, 'binary').map((node) => node.getAttribute('id') || ''));
+    for (const image of images) {
+        if (existing.has(image.id))
+            continue;
+        const match = image.url.match(/^data:([^;,]+)?;base64,(.*)$/s);
+        if (!match)
+            continue;
+        const binary = createElement(root.ownerDocument, ns, 'binary');
+        binary.setAttribute('id', image.id);
+        binary.setAttribute('content-type', match[1] || image.contentType || 'application/octet-stream');
+        binary.textContent = match[2].replace(/\s+/g, '');
+        root.appendChild(binary);
+    }
+}
+function serializeFb2(record) {
+    if (!record.rawXml)
+        throw new Error('У книги отсутствует исходный FB2 XML. Импортируйте файл заново.');
+    const doc = parseXml(record.rawXml);
+    const root = doc.documentElement;
+    const ns = root.namespaceURI || FB2_NS;
+    syncMetadata(root, record.book.metadata, ns);
+    for (const body of record.book.bodies)
+        syncBody(root, body, ns);
+    appendNewImages(root, record.book.images, ns);
+    const doctype = extractDoctype(record.rawXml);
+    // Some XMLSerializer implementations preserve the source XML declaration when
+    // serializing a Document, while others omit it. Strip it here so the exported
+    // FB2 always contains exactly one declaration (the one written below).
+    const serialized = new XMLSerializer().serializeToString(doc)
+        .replace(/^\uFEFF?\s*<\?xml\s+[^?]*\?>\s*/i, '');
+    const bodyXml = serialized.replace(/></g, '>\n<');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${doctype ? `${doctype}\n` : ''}${bodyXml}`;
+}
+
+/* ===== bundled: storage.js ===== */
+const DB_NAME = 'BookForge';
+const DB_VERSION = 1;
+const STORE_NAME = 'books';
+let databasePromise = null;
+function openDatabase() {
+    if (databasePromise)
+        return databasePromise;
+    databasePromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STORE_NAME))
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         };
-        document.body.appendChild(appScript);
-        window.setTimeout(function () {
-          if (!window.__BOOKFORGE_READY__ && panel && panel.hidden) {
-            showBootError('Приложение не завершило запуск за 15 секунд. Проверьте CDN и Console браузера (F12 → Console).');
-          }
-        }, 15000);
-      })();
-    </script>
-  </body>
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => { databasePromise = null; reject(request.error || new Error('Не удалось открыть хранилище браузера.')); };
+        request.onblocked = () => reject(new Error('Хранилище BookForge заблокировано другой вкладкой. Закройте другие вкладки приложения.'));
+    });
+    return databasePromise;
+}
+function transactionDone(transaction) {
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error || new Error('Ошибка транзакции IndexedDB.'));
+        transaction.onabort = () => reject(transaction.error || new Error('Сохранение отменено.'));
+    });
+}
+async function getAllBooks() {
+    const db = await openDatabase();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const request = tx.objectStore(STORE_NAME).getAll();
+    const values = await new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error || new Error('Не удалось прочитать библиотеку.'));
+    });
+    await transactionDone(tx);
+    return values.sort((a, b) => b.modified - a.modified);
+}
+async function getBook(id) {
+    const db = await openDatabase();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const request = tx.objectStore(STORE_NAME).get(id);
+    const value = await new Promise((resolve, reject) => {
+        request.onsuccess = () => request.result ? resolve(request.result) : reject(new Error('Книга не найдена в браузерной библиотеке.'));
+        request.onerror = () => reject(request.error || new Error('Не удалось открыть книгу.'));
+    });
+    await transactionDone(tx);
+    // FB2 XML is the single source of truth. This avoids storing each embedded image twice.
+    return parseFb2Xml(value.rawXml, value.fileName, value.id);
+}
+async function putBook(book) {
+    const db = await openDatabase();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const stored = { id: book.id, fileName: book.fileName, rawXml: book.rawXml, modified: Date.now() };
+    tx.objectStore(STORE_NAME).put(stored);
+    await transactionDone(tx);
+    return parseFb2Xml(stored.rawXml, stored.fileName, stored.id);
+}
+async function removeBook(id) {
+    const db = await openDatabase();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    await transactionDone(tx);
+}
+
+/* ===== bundled: api.js ===== */
+const ttsJobs = new Map();
+
+let edgeTtsModulePromise = null;
+async function getEdgeTTS() {
+    if (!edgeTtsModulePromise) {
+        edgeTtsModulePromise = import('https://cdn.jsdelivr.net/npm/@andresaya/edge-tts@1.9.1/dist/browser/edge-tts.esm.min.js')
+            .then((module) => {
+                if (typeof module.EdgeTTS !== 'function') {
+                    throw new Error('В загруженной версии Edge TTS не найден экспорт EdgeTTS.');
+                }
+                return module.EdgeTTS;
+            })
+            .catch((error) => {
+                edgeTtsModulePromise = null;
+                const detail = error instanceof Error ? error.message : String(error);
+                throw new Error(`Не удалось загрузить модуль озвучки с jsDelivr. Проверьте доступ к CDN. ${detail}`);
+            });
+    }
+    return edgeTtsModulePromise;
+}
+function isMicrosoftEdge() {
+    return /Edg\//.test(navigator.userAgent);
+}
+function ticksToSrtTime(ticks) {
+    const milliseconds = Math.max(0, Math.round(ticks / 10_000));
+    const hours = Math.floor(milliseconds / 3_600_000);
+    const minutes = Math.floor((milliseconds % 3_600_000) / 60_000);
+    const seconds = Math.floor((milliseconds % 60_000) / 1_000);
+    const millis = milliseconds % 1_000;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')},${String(millis).padStart(3, '0')}`;
+}
+function toSrt(boundaries) {
+    return boundaries.map((item, index) => {
+        const start = ticksToSrtTime(item.offset);
+        const end = ticksToSrtTime(item.offset + item.duration);
+        return `${index + 1}\n${start} --> ${end}\n${item.text.trim()}\n`;
+    }).join('\n');
+}
+function updateJob(id, patch) {
+    const current = ttsJobs.get(id);
+    if (current)
+        ttsJobs.set(id, { ...current, ...patch });
+}
+async function health() { return { ok: true }; }
+async function loadLibrary() {
+    const books = await getAllBooks();
+    return books.map(({ id, fileName, modified }) => ({ id, fileName, modified }));
+}
+async function openStoredBook(id) { return getBook(id); }
+async function importBook(file) {
+    const parsed = await parseFb2File(file);
+    const stored = await putBook(parsed);
+    return stored;
+}
+async function saveBook(book) {
+    const serialized = serializeFb2(book);
+    // Re-parse after save so newly created sections receive stable sourcePath values.
+    const normalized = parseFb2Xml(serialized, book.fileName, book.id);
+    return putBook(normalized);
+}
+function exportUrl(book) {
+    const xml = serializeFb2(book);
+    return URL.createObjectURL(new Blob([xml], { type: 'application/x-fictionbook+xml;charset=utf-8' }));
+}
+async function uploadImage(_bookId, file) {
+    const contentType = file.type || 'application/octet-stream';
+    const imageId = `bf_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`;
+    const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Не удалось прочитать изображение.'));
+        reader.onerror = () => reject(reader.error || new Error('Не удалось прочитать изображение.'));
+        reader.readAsDataURL(file);
+    });
+    return { id: imageId, fileName: file.name, contentType, size: file.size, href: `#${imageId}`, url };
+}
+async function loadVoices() {
+    if (!isMicrosoftEdge()) {
+        throw new Error('Прямой синтез Microsoft Edge TTS в браузере поддерживается только Microsoft Edge. Редактор FB2 работает и в Chrome; для озвучки откройте BookForge в Microsoft Edge или подключите отдельный серверный relay.');
+    }
+    const EdgeTTS = await getEdgeTTS();
+    const tts = new EdgeTTS();
+    const voices = await tts.getVoices();
+    return voices.map((voice) => ({
+        name: voice.ShortName || voice.Name,
+        friendlyName: voice.FriendlyName || voice.LocalName || voice.ShortName,
+        locale: voice.Locale || '',
+        gender: voice.Gender || '',
+    })).sort((a, b) => a.locale.localeCompare(b.locale) || a.friendlyName.localeCompare(b.friendlyName));
+}
+async function startTts(payload) {
+    if (!isMicrosoftEdge())
+        throw new Error('Озвучка напрямую доступна только в Microsoft Edge. Откройте эту же страницу в Edge.');
+    if (!payload.text.trim())
+        throw new Error('Нет текста для озвучивания.');
+    const id = crypto.randomUUID();
+    const job = { id, status: 'running', title: payload.title, createdAt: new Date().toISOString() };
+    ttsJobs.set(id, job);
+    void (async () => {
+        try {
+            const EdgeTTS = await getEdgeTTS();
+            const engine = new EdgeTTS();
+            const result = await engine.generate(payload.text, payload.voice, {
+                rate: payload.rate,
+                pitch: payload.pitch,
+                volume: payload.volume,
+                outputFormat: 'audio-24khz-96kbitrate-mono-mp3',
+            });
+            if (!result.audio?.length)
+                throw new Error('Microsoft Edge TTS не вернул аудиоданные.');
+            const bytes = new Uint8Array(result.audio);
+            const audioBlob = new Blob([bytes.buffer], { type: 'audio/mpeg' });
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const subtitles = toSrt(result.sentenceBoundaries || []);
+            const subtitlesUrl = URL.createObjectURL(new Blob([subtitles], { type: 'text/plain;charset=utf-8' }));
+            updateJob(id, { status: 'completed', audioUrl, subtitlesUrl });
+        }
+        catch (error) {
+            updateJob(id, { status: 'failed', error: error instanceof Error ? error.message : String(error) });
+        }
+    })();
+    return job;
+}
+async function getTtsJob(id) {
+    const job = ttsJobs.get(id);
+    if (!job)
+        throw new Error('Задача озвучки не найдена. Возможно, страница была перезагружена.');
+    return job;
+}
+function fileUrl(url) { return url; }
+async function fetchBlob(url) {
+    const response = await fetch(url);
+    if (!response.ok)
+        throw new Error(`Не удалось скачать файл (${response.status})`);
+    return response.blob();
+}
+
+/* ===== bundled: main.js ===== */
+
+const app = document.getElementById('app');
+const state = {
+  book: null,
+  library: [],
+  tab: 'editor',
+  activeBody: 'main',
+  activeSectionId: null,
+  saveTimer: null,
+  saving: false,
+  dirty: false,
+  changeVersion: 0,
+  voices: [],
+  selectedVoice: '',
+  ttsJob: null,
+  ttsPoll: null,
+  searchQuery: '',
+  searchReplace: '',
+  searchResults: [],
+  error: ''
+};
+
+const esc = (value = '') => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const id = () => (crypto.randomUUID ? crypto.randomUUID() : `bf-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const filenameSafe = name => (String(name || 'book').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim() || 'book');
+const getActiveBody = () => state.book?.book.bodies.find(b => b.name === state.activeBody) || null;
+
+function findSection(sections, sectionId) {
+  for (const section of sections || []) {
+    if (section.id === sectionId) return section;
+    const child = findSection(section.children, sectionId);
+    if (child) return child;
+  }
+  return null;
+}
+function flattenSections(sections, depth = 0, out = []) {
+  for (const section of sections || []) {
+    out.push({ section, depth });
+    flattenSections(section.children, depth + 1, out);
+  }
+  return out;
+}
+function getActiveSection() {
+  const body = getActiveBody();
+  if (!body) return null;
+  return findSection(body.sections, state.activeSectionId) || body.sections[0] || null;
+}
+function chooseFirstSection() {
+  const body = getActiveBody();
+  const flat = flattenSections(body?.sections || []);
+  state.activeSectionId = flat[0]?.section.id || null;
+}
+function sectionText(section) {
+  const temp = document.createElement('div');
+  temp.innerHTML = `${section.titleHtml || ''} ${section.contentHtml || ''}`;
+  return temp.textContent || '';
+}
+function allSectionText(sections) {
+  return flattenSections(sections).map(({section}) => sectionText(section)).join('\n');
+}
+function bodyLabel(body) {
+  if (body.name === 'main') return 'Основной текст';
+  if (body.name === 'notes') return 'Сноски';
+  return body.title || body.name;
+}
+function touchBook() {
+  state.dirty = true;
+  state.changeVersion += 1;
+  setSaveLabel('Есть несохранённые изменения');
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(() => saveNow(), 900);
+}
+function setSaveLabel(text, kind = '') {
+  const label = document.getElementById('save-status');
+  if (label) {
+    label.textContent = text;
+    label.className = `save-status ${kind}`;
+  }
+}
+async function saveNow() {
+  if (!state.book || state.saving) return;
+  clearTimeout(state.saveTimer);
+  const version = state.changeVersion;
+  state.saving = true;
+  setSaveLabel('Сохранение…');
+  try {
+    const normalized = await saveBook(state.book);
+    if (version === state.changeVersion) {
+      state.book = normalized;
+      state.dirty = false;
+      const body = getActiveBody();
+      if (body && !findSection(body.sections, state.activeSectionId)) chooseFirstSection();
+      setSaveLabel('Сохранено', 'saved');
+      await refreshLibrary();
+    } else {
+      // Do not overwrite edits made while IndexedDB was saving the previous snapshot.
+      setSaveLabel('Сохраняются новые изменения');
+      state.saveTimer = setTimeout(() => saveNow(), 250);
+    }
+  } catch (error) {
+    setSaveLabel('Ошибка сохранения', 'error');
+    showToast(`Не удалось сохранить книгу: ${error.message || error}`, 'error');
+  } finally {
+    state.saving = false;
+  }
+}
+async function refreshLibrary() {
+  try { state.library = await loadLibrary(); }
+  catch (error) { console.warn('Library unavailable', error); state.library = []; }
+  renderLibraryList();
+}
+function showToast(message, type = '') {
+  const host = document.getElementById('toast-host');
+  if (!host) return;
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  host.appendChild(toast);
+  setTimeout(() => toast.remove(), 5000);
+}
+function setBook(record, tab = 'editor') {
+  state.book = record;
+  state.tab = tab;
+  state.activeBody = 'main';
+  chooseFirstSection();
+  state.dirty = false;
+  state.changeVersion = 0;
+  state.ttsJob = null;
+  if (state.ttsPoll) clearInterval(state.ttsPoll);
+  render();
+  setSaveLabel('Сохранено', 'saved');
+}
+function createBlankBook() {
+  const raw = `<?xml version="1.0" encoding="UTF-8"?>\n<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:xlink="http://www.w3.org/1999/xlink"><description><title-info><genre>other</genre><author><first-name></first-name><last-name></last-name></author><book-title>Новая книга</book-title><lang>ru</lang></title-info><document-info><author><nickname>BookForge</nickname></author><program-used>BookForge</program-used><date value="${new Date().toISOString().slice(0,10)}">${new Date().toLocaleDateString('ru-RU')}</date><id>${id()}</id><version>1.0</version></document-info></description><body><section><title><p>Глава 1</p></title><p></p></section></body></FictionBook>`;
+  return parseFb2Xml(raw, 'Новая книга.fb2', id());
+}
+
+function renderLibraryList() {
+  const list = document.getElementById('library-list');
+  if (!list) return;
+  if (!state.library.length) {
+    list.innerHTML = '<div class="empty-library">Здесь появятся импортированные книги</div>';
+    return;
+  }
+  list.innerHTML = state.library.map(item => `
+    <button class="library-item ${state.book?.id === item.id ? 'active' : ''}" data-action="open-book" data-id="${esc(item.id)}" title="${esc(item.fileName)}">
+      <span class="library-icon">▤</span><span class="library-name">${esc(item.fileName)}</span>
+    </button>`).join('');
+}
+function renderSidebar() {
+  const body = getActiveBody();
+  const flat = flattenSections(body?.sections || []);
+  return `
+    <aside class="sidebar">
+      <div class="side-head"><span class="side-kicker">СОДЕРЖАНИЕ</span><button class="icon-button" data-action="add-section" title="Добавить главу">＋</button></div>
+      <div class="body-switch">
+        <button data-action="body" data-body="main" class="${state.activeBody === 'main' ? 'selected' : ''}">Текст</button>
+        <button data-action="body" data-body="notes" class="${state.activeBody === 'notes' ? 'selected' : ''}">Сноски</button>
+      </div>
+      <div class="outline" id="outline-list">
+        ${flat.length ? flat.map(({section, depth}) => `
+          <button class="outline-item ${section.id === state.activeSectionId ? 'active' : ''}" style="--depth:${Math.min(depth,5)}" data-action="select-section" data-id="${esc(section.id)}">
+            <span class="outline-dot"></span><span>${esc(section.title || 'Без заголовка')}</span>
+          </button>`).join('') : '<div class="outline-empty">В этом разделе пока нет глав.</div>'}
+      </div>
+      <div class="side-divider"></div>
+      <div class="side-head"><span class="side-kicker">МОЯ БИБЛИОТЕКА</span><button class="icon-button" data-action="import" title="Импортировать FB2">＋</button></div>
+      <div id="library-list" class="library-list"></div>
+      <div class="sidebar-foot">Книги хранятся локально в этом браузере</div>
+    </aside>`;
+}
+function renderTopbar() {
+  return `<header class="topbar">
+    <div class="brand"><div class="brand-mark small">B</div><div><strong>BookForge</strong><span>FB2 WORKSPACE</span></div></div>
+    <div class="top-actions">
+      <span id="save-status" class="save-status">${state.dirty ? 'Есть несохранённые изменения' : 'Сохранено'}</span>
+      <button class="button subtle" data-action="new-book">＋ Новая</button>
+      <button class="button subtle" data-action="import">⇧ Импорт FB2</button>
+      <button class="button primary" data-action="save">Сохранить</button>
+      <button class="button dark" data-action="export" ${state.book ? '' : 'disabled'}>Экспорт FB2 ↓</button>
+    </div>
+  </header>`;
+}
+function renderEditor() {
+  const section = getActiveSection();
+  if (!state.book) return renderWelcome();
+  if (!section) return `<section class="panel empty-panel"><h2>Нет разделов</h2><p>Добавьте первую главу.</p><button class="button primary" data-action="add-section">Добавить главу</button></section>`;
+  const titleHtml = section.titleHtml || (section.title ? `<p>${esc(section.title)}</p>` : '<p>Заголовок главы</p>');
+  const bookTitle = state.book.book.metadata.title || state.book.fileName;
+  return `<section class="workspace-panel">
+    <div class="document-heading"><div><div class="eyebrow">${esc(bodyLabel(getActiveBody() || {name:'main'})).toUpperCase()}</div><h1>${esc(bookTitle)}</h1><p>${esc((state.book.book.metadata.authors || []).filter(Boolean).join(', ') || 'Автор не указан')}</p></div><div class="chapter-actions"><button class="button subtle small" data-action="add-section">＋ Глава</button><button class="button subtle small" data-action="delete-section">Удалить</button></div></div>
+    <div class="editor-card">
+      <div class="editor-toolbar">
+        <button data-command="bold" title="Жирный"><b>B</b></button><button data-command="italic" title="Курсив"><i>I</i></button><button data-command="underline" title="Подчёркнутый"><u>U</u></button><span class="toolbar-divider"></span><button data-command="formatBlock" data-value="blockquote" title="Цитата">❝</button><button data-command="insertUnorderedList" title="Список">• ≡</button><button data-command="insertOrderedList" title="Нумерованный список">1. ≡</button><span class="toolbar-divider"></span><button data-action="insert-image" title="Вставить изображение">▧</button><button data-action="add-link" title="Добавить ссылку">↗</button>
+      </div>
+      <div class="chapter-title-edit" id="chapter-title-editor" contenteditable="true" spellcheck="true">${titleHtml}</div>
+      <div class="editor-content" id="chapter-editor" contenteditable="true" spellcheck="true">${section.contentHtml || '<p><br></p>'}</div>
+      <div class="editor-footer"><span>Изменения сохраняются автоматически</span><span>${esc(state.book.fileName)}</span></div>
+    </div>
+  </section>`;
+}
+function renderMetadata() {
+  if (!state.book) return renderWelcome();
+  const m = state.book.book.metadata;
+  const authors = (m.authors || []).join('\n');
+  const genres = (m.genres || []).join(', ');
+  return `<section class="panel page-panel"><div class="page-title"><div class="eyebrow">СВОЙСТВА КНИГИ</div><h1>Метаданные</h1><p>Информация из секции description/title-info в исходном FB2.</p></div>
+    <div class="form-grid">
+      <label class="field span-2"><span>Название книги</span><input data-meta="title" value="${esc(m.title)}" placeholder="Название" /></label>
+      <label class="field span-2"><span>Авторы <small>каждый с новой строки</small></span><textarea rows="3" data-meta="authors" placeholder="Имя Фамилия">${esc(authors)}</textarea></label>
+      <label class="field"><span>Жанры <small>через запятую</small></span><input data-meta="genres" value="${esc(genres)}" placeholder="фантастика, роман" /></label>
+      <label class="field"><span>Язык</span><input data-meta="lang" value="${esc(m.lang || 'ru')}" placeholder="ru" /></label>
+      <label class="field"><span>Серия</span><input data-meta="series" value="${esc(m.series)}" /></label>
+      <label class="field"><span>Номер в серии</span><input data-meta="seriesNumber" value="${esc(m.seriesNumber)}" /></label>
+      <label class="field"><span>Издательство</span><input data-meta="publisher" value="${esc(m.publisher)}" /></label>
+      <label class="field"><span>Год</span><input data-meta="year" value="${esc(m.year)}" /></label>
+      <label class="field"><span>ISBN</span><input data-meta="isbn" value="${esc(m.isbn)}" /></label>
+      <label class="field span-2"><span>Аннотация</span><textarea rows="6" data-meta="annotation" placeholder="Краткое описание книги">${esc(metadataAnnotationText(m.annotationHtml))}</textarea></label>
+    </div>
+  </section>`;
+}
+function metadataAnnotationText(html) {
+  const el = document.createElement('div'); el.innerHTML = html || ''; return el.textContent || '';
+}
+function renderImages() {
+  if (!state.book) return renderWelcome();
+  const images = state.book.book.images || [];
+  const cover = state.book.book.metadata.coverImageId || '';
+  return `<section class="panel page-panel"><div class="page-title"><div class="eyebrow">МЕДИАФАЙЛЫ</div><h1>Изображения</h1><p>Изображения хранятся внутри FB2 в элементах binary. Новые файлы будут встроены при экспорте.</p></div>
+    <div class="image-actions"><button class="button primary" data-action="upload-image">＋ Добавить изображение</button><span class="muted">${images.length} файлов</span></div>
+    ${images.length ? `<div class="image-grid">${images.map(image => `<article class="image-card"><div class="image-preview">${image.url ? `<img src="${esc(image.url)}" alt="${esc(image.fileName)}" />` : '<span>Нет предпросмотра</span>'}</div><div class="image-details"><strong>${esc(image.fileName || image.id)}</strong><small>${esc(image.contentType || 'unknown')} · ${formatBytes(image.size || 0)}</small><label class="cover-choice"><input type="radio" name="cover-image" value="${esc(image.id)}" ${cover === image.id ? 'checked' : ''}/> Обложка</label><button class="text-button" data-action="insert-image-id" data-id="${esc(image.id)}">Вставить в главу</button></div></article>`).join('')}</div>` : '<div class="empty-state">В этой книге пока нет встроенных изображений.</div>'}
+  </section>`;
+}
+function renderSearch() {
+  if (!state.book) return renderWelcome();
+  return `<section class="panel page-panel"><div class="page-title"><div class="eyebrow">ПОИСК ПО КНИГЕ</div><h1>Поиск и замена</h1><p>Поиск выполняется по основному тексту и сноскам.</p></div>
+    <div class="search-form"><label class="field"><span>Найти</span><input id="search-query" value="${esc(state.searchQuery)}" placeholder="Слово или фраза" /></label><label class="field"><span>Заменить на</span><input id="search-replace" value="${esc(state.searchReplace)}" placeholder="Новый текст" /></label><div class="search-buttons"><button class="button primary" data-action="search">Найти</button><button class="button subtle" data-action="replace-all">Заменить всё</button></div></div>
+    <div id="search-results" class="search-results">${renderSearchResults()}</div>
+  </section>`;
+}
+function renderSearchResults() {
+  if (!state.searchQuery) return '<div class="empty-state">Введите текст для поиска.</div>';
+  if (!state.searchResults.length) return '<div class="empty-state">Совпадений пока нет. Нажмите «Найти».</div>';
+  return `<div class="result-count">Найдено фрагментов: ${state.searchResults.length}</div>${state.searchResults.map((item, index) => `<button class="search-result" data-action="go-result" data-index="${index}"><span class="result-location">${esc(item.bodyLabel)} · ${esc(item.title)}</span><span>${esc(item.preview)}</span></button>`).join('')}`;
+}
+function renderSpeech() {
+  if (!state.book) return renderWelcome();
+  const current = getActiveSection();
+  const text = current ? sectionText(current).trim() : '';
+  return `<section class="panel page-panel"><div class="page-title"><div class="eyebrow">MICROSOFT EDGE TTS</div><h1>Озвучка главы</h1><p>Синтез вызывается только после нажатия кнопки. Работа с FB2 не зависит от TTS-сервиса.</p></div>
+    <div class="tts-notice">Прямая работа с Edge TTS поддерживается в Microsoft Edge. Браузерный модуль загружается с jsDelivr только при запросе списка голосов или синтеза.</div>
+    <div class="tts-controls"><div class="field"><span>Голос</span><div class="inline-field"><select id="tts-voice"><option value="">Сначала загрузите голоса</option></select><button class="button subtle" data-action="load-voices">Загрузить голоса</button></div></div>
+      <label class="field"><span>Скорость</span><select id="tts-rate"><option value="-20%">-20%</option><option value="-10%">-10%</option><option value="+0%" selected>Обычная</option><option value="+10%">+10%</option><option value="+20%">+20%</option></select></label>
+      <label class="field"><span>Тональность</span><select id="tts-pitch"><option value="-10Hz">-10 Hz</option><option value="+0Hz" selected>Обычная</option><option value="+10Hz">+10 Hz</option></select></label>
+      <label class="field"><span>Громкость</span><select id="tts-volume"><option value="-20%">-20%</option><option value="+0%" selected>Обычная</option><option value="+20%">+20%</option></select></label>
+    </div>
+    <div class="tts-summary"><strong>${esc(current?.title || 'Глава не выбрана')}</strong><span>${text.length.toLocaleString('ru-RU')} символов</span></div>
+    <button class="button primary" data-action="synthesize" ${text ? '' : 'disabled'}>▶ Озвучить текущую главу</button>
+    <div id="tts-result" class="tts-result">${state.ttsJob ? renderTtsJob() : ''}</div>
+  </section>`;
+}
+function renderTtsJob() {
+  const job = state.ttsJob;
+  if (!job) return '';
+  if (job.status === 'running') return '<div class="tts-status">Идёт синтез…</div>';
+  if (job.status === 'failed') return `<div class="error-inline">${esc(job.error || 'Ошибка синтеза')}</div>`;
+  return `<div class="tts-complete"><strong>Озвучка готова</strong><audio controls src="${esc(job.audioUrl)}"></audio><div class="download-row"><a class="button subtle" href="${esc(job.audioUrl)}" download="${esc(filenameSafe(job.title))}.mp3">Скачать MP3</a><a class="button subtle" href="${esc(job.subtitlesUrl)}" download="${esc(filenameSafe(job.title))}.srt">Скачать SRT</a></div></div>`;
+}
+function renderWelcome() {
+  return `<section class="welcome"><div class="welcome-orb">B</div><div class="eyebrow">BOOKFORGE WORKSPACE</div><h1>Ваша библиотека начинается здесь</h1><p>Откройте FB2-книгу, чтобы редактировать текст, метаданные, главы, иллюстрации и сноски. Исходный файл не изменяется — экспорт создаёт отдельную копию.</p><div class="welcome-actions"><button class="button primary" data-action="import">⇧ Открыть FB2</button><button class="button subtle" data-action="new-book">＋ Создать книгу</button></div><div class="feature-row"><span>Редактирование FB2</span><span>Локальное хранение</span><span>Экспорт FB2</span></div></section>`;
+}
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} Б`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} МБ`;
+}
+function renderMain() {
+  const tabs = [ ['editor','Редактор'], ['metadata','Метаданные'], ['images','Изображения'], ['search','Поиск и замена'], ['speech','Озвучка'] ];
+  const body = state.book ? `<main class="main-area">
+    <nav class="tabbar">${tabs.map(([key,label]) => `<button data-action="tab" data-tab="${key}" class="${state.tab === key ? 'active' : ''}">${label}</button>`).join('')}</nav>
+    <div class="main-content">${state.tab === 'editor' ? renderEditor() : state.tab === 'metadata' ? renderMetadata() : state.tab === 'images' ? renderImages() : state.tab === 'search' ? renderSearch() : renderSpeech()}</div>
+  </main>` : `<main class="main-area"><div class="main-content">${renderWelcome()}</div></main>`;
+  app.innerHTML = `${renderTopbar()}<div class="app-layout">${renderSidebar()}${body}</div><input id="file-input" type="file" accept=".fb2,application/xml,text/xml" hidden /><input id="image-input" type="file" accept="image/*" hidden /><div id="toast-host" class="toast-host"></div>`;
+  renderLibraryList();
+}
+function render() {
+  if (!state.book) {
+    renderMain();
+    return;
+  }
+  renderMain();
+}
+
+function getCurrentHtmlEditor(eventTarget) {
+  if (eventTarget?.id === 'chapter-title-editor') return 'title';
+  if (eventTarget?.id === 'chapter-editor') return 'content';
+  return null;
+}
+function updateEditorModel(target) {
+  const section = getActiveSection();
+  if (!section) return;
+  if (target.id === 'chapter-title-editor') {
+    section.titleHtml = target.innerHTML;
+    section.title = target.textContent.trim();
+  } else if (target.id === 'chapter-editor') {
+    section.contentHtml = target.innerHTML;
+  }
+  touchBook();
+  const activeTitle = document.querySelector('.document-heading h1');
+  if (activeTitle && target.id === 'chapter-title-editor') activeTitle.dataset.chapterTitle = section.title;
+}
+function safeReplaceHtml(html, search, replacement) {
+  if (!html || !search) return { html, count: 0 };
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = html;
+  const walker = document.createTreeWalker(wrapper, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  let count = 0;
+  for (const node of nodes) {
+    const source = node.nodeValue || '';
+    const parts = source.split(search);
+    if (parts.length > 1) {
+      count += parts.length - 1;
+      node.nodeValue = parts.join(replacement);
+    }
+  }
+  return { html: wrapper.innerHTML, count };
+}
+function runSearch() {
+  state.searchQuery = document.getElementById('search-query')?.value || '';
+  state.searchReplace = document.getElementById('search-replace')?.value || '';
+  const query = state.searchQuery.toLocaleLowerCase();
+  state.searchResults = [];
+  if (query && state.book) {
+    for (const body of state.book.book.bodies) {
+      for (const {section} of flattenSections(body.sections)) {
+        const text = sectionText(section);
+        const lower = text.toLocaleLowerCase();
+        let at = lower.indexOf(query);
+        while (at >= 0) {
+          const start = Math.max(0, at - 65);
+          const end = Math.min(text.length, at + state.searchQuery.length + 85);
+          state.searchResults.push({ body: body.name, bodyLabel: bodyLabel(body), id: section.id, title: section.title || 'Без заголовка', preview: `…${text.slice(start, end).replace(/\s+/g,' ')}…` });
+          at = lower.indexOf(query, at + Math.max(1, query.length));
+        }
+      }
+    }
+  }
+  const host = document.getElementById('search-results');
+  if (host) host.innerHTML = renderSearchResults();
+}
+function replaceEverywhere() {
+  state.searchQuery = document.getElementById('search-query')?.value || '';
+  state.searchReplace = document.getElementById('search-replace')?.value || '';
+  if (!state.searchQuery) { showToast('Введите текст для поиска.', 'error'); return; }
+  let count = 0;
+  for (const body of state.book.book.bodies) {
+    for (const {section} of flattenSections(body.sections)) {
+      const title = safeReplaceHtml(section.titleHtml || '', state.searchQuery, state.searchReplace);
+      section.titleHtml = title.html; count += title.count;
+      if (!section.titleHtml && section.title) {
+        const raw = section.title.split(state.searchQuery);
+        if (raw.length > 1) { count += raw.length - 1; section.title = raw.join(state.searchReplace); }
+      } else {
+        const titleText = document.createElement('div'); titleText.innerHTML = section.titleHtml || '';
+        section.title = titleText.textContent || section.title;
+      }
+      const content = safeReplaceHtml(section.contentHtml || '', state.searchQuery, state.searchReplace);
+      section.contentHtml = content.html; count += content.count;
+    }
+  }
+  touchBook();
+  runSearch();
+  showToast(`Заменено вхождений: ${count}.`, count ? 'success' : '');
+}
+function addSection() {
+  const body = getActiveBody();
+  if (!body) return;
+  const parent = getActiveSection();
+  const section = { id: `local-${id()}`, sourcePath: null, title: `Новая глава ${flattenSections(body.sections).length + 1}`, titleHtml: '', contentHtml: '<p></p>', children: [] };
+  if (parent) parent.children.push(section); else body.sections.push(section);
+  state.activeSectionId = section.id;
+  state.tab = 'editor'; touchBook(); render();
+}
+function removeSection(sections, targetId) {
+  const index = sections.findIndex(s => s.id === targetId);
+  if (index >= 0) { sections.splice(index, 1); return true; }
+  return sections.some(s => removeSection(s.children || [], targetId));
+}
+function deleteSection() {
+  const body = getActiveBody();
+  const current = getActiveSection();
+  if (!body || !current) return;
+  if (!confirm(`Удалить раздел «${current.title || 'Без заголовка'}» вместе с вложенными подразделами?`)) return;
+  removeSection(body.sections, current.id);
+  if (!body.sections.length) body.sections.push({ id: `local-${id()}`, sourcePath: null, title: 'Новая глава', titleHtml: '', contentHtml: '<p></p>', children: [] });
+  chooseFirstSection(); touchBook(); render();
+}
+function activateBody(name) {
+  if (name === 'notes' && !state.book.book.bodies.some(b => b.name === 'notes')) {
+    state.book.book.bodies.push({ name: 'notes', title: 'Сноски', sections: [] });
+    state.book.book.bodies.find(b => b.name === 'notes').sections.push({ id: `local-${id()}`, sourcePath: null, title: 'Сноски', titleHtml: '', contentHtml: '<p></p>', children: [] });
+    touchBook();
+  }
+  state.activeBody = name;
+  chooseFirstSection();
+  state.tab = 'editor'; render();
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function exportCurrentBook() {
+  if (!state.book) return;
+  await saveNow();
+  const url = exportUrl(state.book);
+  const a = document.createElement('a'); a.href = url; a.download = filenameSafe(state.book.book.metadata.title || state.book.fileName.replace(/\.fb2$/i,'')) + '.fb2';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  showToast('FB2-файл подготовлен для скачивания.', 'success');
+}
+async function openFile(file) {
+  if (!file) return;
+  if (!/\.fb2$/i.test(file.name) && !['application/xml','text/xml'].includes(file.type)) {
+    showToast('Выберите файл FB2.', 'error'); return;
+  }
+  try {
+    const record = await importBook(file);
+    setBook(record);
+    await refreshLibrary();
+    showToast(`Книга «${record.book.metadata.title || file.name}» импортирована.`, 'success');
+  } catch (error) { showToast(`Ошибка импорта FB2: ${error.message || error}`, 'error'); }
+}
+async function openLibraryBook(bookId) {
+  try {
+    if (state.dirty && !confirm('Есть несохранённые изменения. Открыть другую книгу?')) return;
+    await saveNow();
+    const record = await openStoredBook(bookId);
+    setBook(record);
+  } catch (error) { showToast(`Не удалось открыть книгу: ${error.message || error}`, 'error'); }
+}
+function metadataChanged(target) {
+  const key = target.dataset.meta;
+  const m = state.book.book.metadata;
+  if (!key) return;
+  if (key === 'authors') m.authors = target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  else if (key === 'genres') m.genres = target.value.split(',').map(x => x.trim()).filter(Boolean);
+  else if (key === 'annotation') m.annotationHtml = target.value.trim() ? `<p>${esc(target.value).replace(/\r?\n/g, '</p><p>')}</p>` : '';
+  else m[key] = target.value;
+  touchBook();
+}
+async function addImageFile(file) {
+  if (!state.book || !file) return;
+  try {
+    const image = await uploadImage(state.book.id, file);
+    state.book.book.images.push(image);
+    const current = getActiveSection();
+    if (current) current.contentHtml = `${current.contentHtml || ''}<p><img src="${esc(image.url)}" data-fb2-href="${esc(image.href)}" alt="${esc(file.name)}" /></p>`;
+    touchBook(); render(); showToast('Изображение добавлено в книгу.', 'success');
+  } catch (error) { showToast(`Не удалось добавить изображение: ${error.message || error}`, 'error'); }
+}
+function insertImageById(imageId) {
+  const image = state.book.book.images.find(item => item.id === imageId);
+  const current = getActiveSection();
+  if (!image || !current) return;
+  current.contentHtml = `${current.contentHtml || ''}<p><img src="${esc(image.url)}" data-fb2-href="#${esc(image.id)}" alt="" /></p>`;
+  state.tab = 'editor'; touchBook(); render();
+}
+async function loadTtsVoices() {
+  const button = document.querySelector('[data-action="load-voices"]');
+  if (button) { button.disabled = true; button.textContent = 'Загрузка…'; }
+  try {
+    state.voices = await loadVoices();
+    const select = document.getElementById('tts-voice');
+    if (select) {
+      select.innerHTML = state.voices.map(v => `<option value="${esc(v.name)}">${esc(v.friendlyName)} · ${esc(v.locale)}</option>`).join('');
+      state.selectedVoice = state.voices[0]?.name || '';
+    }
+    showToast(`Загружено голосов: ${state.voices.length}.`, 'success');
+  } catch (error) { showToast(error.message || String(error), 'error'); }
+  finally { if (button) { button.disabled = false; button.textContent = 'Загрузить голоса'; } }
+}
+async function synthesizeCurrent() {
+  const section = getActiveSection();
+  if (!section) return;
+  const plainText = sectionText(section).trim();
+  if (!plainText) { showToast('В выбранном разделе нет текста.', 'error'); return; }
+  try {
+    const voice = document.getElementById('tts-voice')?.value || state.selectedVoice;
+    if (!voice) { showToast('Сначала загрузите и выберите голос.', 'error'); return; }
+    const job = await startTts({ title: section.title || state.book.book.metadata.title || 'BookForge', text: plainText, voice,
+      rate: document.getElementById('tts-rate')?.value || '+0%', pitch: document.getElementById('tts-pitch')?.value || '+0Hz', volume: document.getElementById('tts-volume')?.value || '+0%' });
+    state.ttsJob = job;
+    const result = document.getElementById('tts-result'); if (result) result.innerHTML = renderTtsJob();
+    if (state.ttsPoll) clearInterval(state.ttsPoll);
+    state.ttsPoll = setInterval(async () => {
+      try {
+        state.ttsJob = await getTtsJob(job.id);
+        const host = document.getElementById('tts-result'); if (host) host.innerHTML = renderTtsJob();
+        if (state.ttsJob.status !== 'running') clearInterval(state.ttsPoll);
+      } catch (error) { clearInterval(state.ttsPoll); showToast(error.message || String(error), 'error'); }
+    }, 800);
+  } catch (error) { showToast(error.message || String(error), 'error'); }
+}
+
+app.addEventListener('click', async event => {
+  const commandButton = event.target.closest('[data-command]');
+  if (commandButton) {
+    event.preventDefault();
+    document.execCommand(commandButton.dataset.command, false, commandButton.dataset.value || null);
+    const editor = document.activeElement?.closest?.('[contenteditable="true"]'); if (editor) updateEditorModel(editor);
+    return;
+  }
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  try {
+    if (action === 'import') document.getElementById('file-input')?.click();
+    else if (action === 'new-book') {
+      if (state.dirty && !confirm('Есть несохранённые изменения. Создать новую книгу?')) return;
+      const record = createBlankBook(); setBook(record); await saveNow();
+    }
+    else if (action === 'save') await saveNow();
+    else if (action === 'export') await exportCurrentBook();
+    else if (action === 'tab') { syncVisibleEditor(); state.tab = button.dataset.tab; render(); }
+    else if (action === 'select-section') { syncVisibleEditor(); state.activeSectionId = button.dataset.id; state.tab = 'editor'; render(); }
+    else if (action === 'body') { syncVisibleEditor(); activateBody(button.dataset.body); }
+    else if (action === 'add-section') addSection();
+    else if (action === 'delete-section') deleteSection();
+    else if (action === 'open-book') await openLibraryBook(button.dataset.id);
+    else if (action === 'upload-image') document.getElementById('image-input')?.click();
+    else if (action === 'insert-image') document.getElementById('image-input')?.click();
+    else if (action === 'insert-image-id') insertImageById(button.dataset.id);
+    else if (action === 'search') runSearch();
+    else if (action === 'replace-all') replaceEverywhere();
+    else if (action === 'go-result') {
+      const item = state.searchResults[Number(button.dataset.index)];
+      if (item) { state.activeBody = item.body; state.activeSectionId = item.id; state.tab = 'editor'; render(); }
+    }
+    else if (action === 'load-voices') await loadTtsVoices();
+    else if (action === 'synthesize') await synthesizeCurrent();
+    else if (action === 'add-link') {
+      const url = prompt('Введите адрес ссылки (https://…)');
+      if (url) { document.execCommand('createLink', false, url); const ed = document.activeElement?.closest?.('[contenteditable="true"]'); if (ed) updateEditorModel(ed); }
+    }
+  } catch (error) { showToast(error.message || String(error), 'error'); }
+});
+function syncVisibleEditor() {
+  const title = document.getElementById('chapter-title-editor');
+  const content = document.getElementById('chapter-editor');
+  if (title) updateEditorModel(title);
+  if (content) updateEditorModel(content);
+}
+app.addEventListener('input', event => {
+  const target = event.target;
+  if (target.matches('[contenteditable="true"]')) updateEditorModel(target);
+  else if (target.matches('[data-meta]')) metadataChanged(target);
+  else if (target.id === 'search-query') state.searchQuery = target.value;
+  else if (target.id === 'search-replace') state.searchReplace = target.value;
+});
+app.addEventListener('change', event => {
+  const target = event.target;
+  if (target.id === 'file-input') openFile(target.files?.[0]);
+  else if (target.id === 'image-input') addImageFile(target.files?.[0]);
+  else if (target.name === 'cover-image') {
+    state.book.book.metadata.coverImageId = target.value; touchBook();
+  } else if (target.id === 'tts-voice') state.selectedVoice = target.value;
+});
+app.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveNow(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') { event.preventDefault(); state.tab = 'search'; render(); document.getElementById('search-query')?.focus(); }
+});
+
+async function start() {
+  try {
+    await health();
+    render();
+    await refreshLibrary();
+    const splash = document.getElementById('boot'); if (splash) splash.hidden = true;
+    app.hidden = false;
+  } catch (error) {
+    document.getElementById('boot').hidden = true;
+    const box = document.getElementById('boot-error'); box.hidden = false;
+    document.getElementById('boot-error-detail').textContent = error.stack || error.message || String(error);
+  }
+}
+start();
+</script>
+</body>
 </html>
